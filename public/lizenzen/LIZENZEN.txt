@@ -26,4 +26,4 @@ MP4-Export: mp4-muxer 5.2.2 (Vanilagy), MIT (MIT-mp4-muxer.txt)
 Schriften: Cormorant Garamond, Caveat, Bangers, Syne (SIL Open Font License 1.1), Special Elite (Apache-2.0)
   Lizenztexte: Schrift-*.txt
 
-Demo-Clip mit Musik: für Frame Lab erzeugt.
+Demo-Clip mit Musik: © Denmark, nicht Teil der freien Lizenz.

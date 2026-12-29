@@ -345,7 +345,7 @@ function hoeren(ab){ // Lautstärke, Bass und Höhen je Hundertstelsekunde
 }
 async function analyse(file){
   audio=beat=wellen=null;vTakte=[];taktNeu();
-  try{const ab=await new OfflineAudioContext(1,1,48000).decodeAudioData(await file.arrayBuffer()),h=hoeren(ab);audio=ab;beat=h.beat;wellen=h.wellen;vTakte=h.takte;taktNeu();toeneHolen();status(istDemo?'Demo-Clip':'Bereit')}
+  try{const ab=await new OfflineAudioContext(1,1,48000).decodeAudioData(await file.arrayBuffer()),h=hoeren(ab);audio=ab;beat=h.beat;wellen=h.wellen;vTakte=h.takte;taktNeu();toeneHolen();status(istDemo?'Demo: Denmark live':'Bereit')}
   catch{status('Bereit, aber ohne lesbare Tonspur')}
 }
 /* Eigene Audiospur: Blöcke in Filmzeit {id,datei,name,a,b,off,vol,ein,aus}. Die Tondaten liegen in TOENE und zusätzlich im Browserspeicher */
@@ -1492,7 +1492,7 @@ async function exportLive(fps){ // Notlösung ohne Einzelbild-Encoder: Aufnahme 
 
 /* ===== Start ===== */
 neu(dauer());stand=inhalt();resize();alles();drawDemo(0);drawCrop();status('Demo wird geladen …');
-fetch('demo.mp4').then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(!useVideo)oeffne(new File([b],'Demo.mp4',{type:'video/mp4'}),true)}).catch(()=>{status('Öffne dein eigenes Video');vorschauBald(50)});
+fetch('demo.mp4').then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(!useVideo)oeffne(new File([b],'Denmark live.mp4',{type:'video/mp4'}),true)}).catch(()=>{status('Öffne dein eigenes Video');vorschauBald(50)});
 new ResizeObserver(()=>rolle(sx)).observe(tl);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)spiele(false)});
 window.__s={einzelbild,matrixText,CY,cyAn,VIDS,v2Dazu,lageVon,v2Block,tapA,luecken,putzen,fehlt,puffer:()=>puffer,mundBei,umriss,THEMEN,grundwerte,S:()=>S,sel:()=>sel,ai:()=>segState,art:()=>kiArt,ms:()=>kiMs,maske:()=>mask,pose:()=>pose,teilen,loeschen,waehle,seekSrc,seekFilm,filmL,s2o,o2s,curT,karten,anwenden,spiele,SP,SZ:()=>SZ,PL,tonLoesen,tonBinden,MASSE,poseBei,tonDazu,TOENE,uhr:()=>uhr,filmUhr,naechste,vid,lyr:()=>lyr,neuMalen:()=>neuMalen=3,takte:()=>takte,audio:()=>!!audio};
