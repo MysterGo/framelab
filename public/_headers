@@ -1,0 +1,6 @@
+/ki/*
+  Cache-Control: public, max-age=604800
+/mp/*
+  Cache-Control: public, max-age=604800
+/schriften/*
+  Cache-Control: public, max-age=604800

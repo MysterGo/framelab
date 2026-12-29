@@ -1,0 +1,29 @@
+Frame Lab
+Copyright (C) 2026 LehrerOutLoud
+Freie Software unter der GNU Affero General Public License, Version 3 (AGPL-3.0.txt). Ohne jede Gewähr.
+Quellcode: https://github.com/MysterGo/framelab
+
+Verwendete Bausteine
+--------------------
+Personenerkennung: RobustVideoMatting (Peter Lin u. a.), GPL-3.0 (GPL-3.0.txt)
+  Datei ki/person.bin = rvm_mobilenetv3_fp32.onnx, Version 1.0.0, unverändert, nur umbenannt
+  https://github.com/PeterL1n/RobustVideoMatting
+
+Haltungserkennung: YOLO11n-pose (Ultralytics), AGPL-3.0 (AGPL-3.0.txt)
+  Datei ki/pose.bin = yolo11n-pose als ONNX, unverändert, nur umbenannt
+  https://github.com/ultralytics/ultralytics
+
+Ersatz-Erkennung: MediaPipe Selfie Segmentation (Google), Apache-2.0 (Apache-2.0.txt)
+  https://github.com/google-ai-edge/mediapipe
+
+Laufzeit für die Modelle: ONNX Runtime Web 1.31.1 (Microsoft), MIT (MIT-onnxruntime.txt)
+  ki/ort-teil1.bin und ki/ort-teil2.bin sind die in zwei Teile zerlegte Datei ort-wasm-simd-threaded.asyncify.wasm
+  https://github.com/microsoft/onnxruntime
+
+MP4-Export: mp4-muxer 5.2.2 (Vanilagy), MIT (MIT-mp4-muxer.txt)
+  https://github.com/Vanilagy/mp4-muxer
+
+Schriften: Cormorant Garamond, Caveat, Bangers, Syne (SIL Open Font License 1.1), Special Elite (Apache-2.0)
+  Lizenztexte: Schrift-*.txt
+
+Demo-Clip mit Musik: für Frame Lab erzeugt.
