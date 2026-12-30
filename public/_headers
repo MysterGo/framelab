@@ -1,7 +1,7 @@
 /*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
-/ki/umriss.bin
+/ki/umriss2.bin
   Cache-Control: public, max-age=604800
 /ki/ort-wasm-simd-threaded.wasm
   Cache-Control: public, max-age=604800

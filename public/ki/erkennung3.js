@@ -1,7 +1,7 @@
 /* Personen erkennen: Umriss mit RobustVideoMatting (PeterL1n, GPL-3.0), Haltung mit YOLO11n-pose (Ultralytics, AGPL-3.0), über onnxruntime-web (MIT). Läuft als Worker, damit die Oberfläche flüssig bleibt.
-   Aufruf: erkennung2.js          Grafikchip, sonst Prozessor mit mehreren Kernen
-           erkennung2.js?cpu      Prozessor mit mehreren Kernen
-           erkennung2.js?cpu&eins Prozessor mit einem Kern
+   Aufruf: erkennung3.js          Grafikchip, sonst Prozessor mit mehreren Kernen
+           erkennung3.js?cpu      Prozessor mit mehreren Kernen
+           erkennung3.js?cpu&eins Prozessor mit einem Kern
            ...&ok                 Grafikchip wurde auf diesem Gerät schon geprüft */
 const Q=self.location.search,LAGER='framelab-ki-1';let GPU=!!self.navigator.gpu&&!Q.includes('cpu'),KERNE=1;
 let s=null,hs=null,r=null,alt=null,wx=0,hx=0,art='',zeitAlt=-9,geladen=0,geprueft=true,hGeprueft=true;
@@ -18,9 +18,10 @@ async function laden(){
   geprueft=hGeprueft=!GPU||Q.includes('ok');if(!GPU&&!Q.includes('eins')&&self.crossOriginIsolated)KERNE=Math.max(1,Math.min(3,(+(Q.match(/kerne=(\d+)/)||[])[1]||self.navigator.hardwareConcurrency||2)-1));
   importScripts(GPU?'ort.webgpu.min.js':'ort.wasm.min.js');postMessage({umfang:GPU?55.3:40.8});
   ort.env.wasm.numThreads=KERNE;ort.env.wasm.wasmPaths=new URL('./',self.location.href).href;ort.env.logLevel='error';
-  const[w,b,h]=await Promise.all([GPU?laufzeit():hol('ort-wasm-simd-threaded.wasm'),hol('umriss.bin'),hol('haltung.bin')]);ort.env.wasm.wasmBinary=w.buffer;postMessage({lade:geladen});
+  const[w,b,h]=await Promise.all([GPU?laufzeit():hol('ort-wasm-simd-threaded.wasm'),hol('umriss2.bin'),hol('haltung.bin')]);ort.env.wasm.wasmBinary=w.buffer;postMessage({lade:geladen});
   art=GPU?'webgpu':'wasm';const wahl={executionProviders:[art],graphOptimizationLevel:'all'};
-  s=await ort.InferenceSession.create(b,GPU?{...wahl,preferredOutputLocation:{pha:'cpu',r1o:'gpu-buffer',r2o:'gpu-buffer',r3o:'gpu-buffer',r4o:'gpu-buffer'}}:wahl);postMessage({lade:geladen});hs=await ort.InferenceSession.create(h,wahl);postMessage({lade:geladen});
+  // 'basic': Beim Zusammenfassen von Conv und HardSigmoid liefert der Grafikchip sonst ungültige Werte
+  s=await ort.InferenceSession.create(b,GPU?{...wahl,graphOptimizationLevel:'basic',preferredOutputLocation:{pha:'cpu',r1o:'gpu-buffer',r2o:'gpu-buffer',r3o:'gpu-buffer',r4o:'gpu-buffer'}}:wahl);postMessage({lade:geladen});hs=await ort.InferenceSession.create(h,wahl);postMessage({lade:geladen});
   await rechne(new Uint8ClampedArray(144*256*4).fill(90),144,256,0,true,1);frei(r);r=null;alt=null;postMessage({bereit:art,kerne:KERNE});
 }
 /* Die Laufzeit liegt in zwei Teilen, weil der Webspace höchstens 25 MiB je Datei erlaubt */
@@ -36,7 +37,7 @@ async function rechne(d,w,h,t,neu,laeufe){
 }
 /* Einmal gegenrechnen: liefert der Grafikchip dasselbe wie der Prozessor? Sonst Prozessor nehmen. */
 async function pruefen(d,w,h){
-  geprueft=true;const G=s,u=await rechne(d,w,h,0,true,1),C=await ort.InferenceSession.create(await hol('umriss.bin'),{executionProviders:['wasm']});frei(r);r=null;s=C;const c=await rechne(d,w,h,0,true,1);s=G;frei(r);r=null;C.release&&C.release();
+  geprueft=true;const G=s,u=await rechne(d,w,h,0,true,1),C=await ort.InferenceSession.create(await hol('umriss2.bin'),{executionProviders:['wasm']});frei(r);r=null;s=C;const c=await rechne(d,w,h,0,true,1);s=G;frei(r);r=null;C.release&&C.release();
   let q=0;for(let i=0;i<u.length;i+=5)q+=Math.abs(u[i]-c[i]);q/=u.length/5*255;postMessage(q<.04?{gpuOk:true}:{gpuFalsch:q});if(q>=.04)throw Error('Grafikchip weicht ab');
 }
 /* Haltung mehrerer Personen. Das Bild darf jede Größe haben, deren Seiten durch 32 teilbar sind. Ausgabe je Person 17 Punkte in Bildpunkten. */

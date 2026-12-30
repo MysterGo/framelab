@@ -436,11 +436,11 @@ function braucheMaske(t){if(LY.values.follow==='person'&&lyr.length)return true;
 /* Freistellen: erst das genaue Modell im Hintergrund-Worker, sonst das einfache */
 let ki=null,kiMs=300,kiArt='',kiN=0,kiWarten=new Map();
 let KIMB=55.3,kiTempo=0,kiN2=0;let kiLade=0,kiKerne=1,kiFolge='';const kiZeit={n:0,ges:0,sprung:0,umriss:0,haltung:0};
-const gpuWissen=v=>{try{const k='fl_gpu3',a=navigator.userAgent;if(v===undefined){const[x,u]=(localStorage.getItem(k)||'').split('|');return u===a?x:''}localStorage.setItem(k,v+'|'+a)}catch{return''}};
+const gpuWissen=v=>{try{const k='fl_gpu4',a=navigator.userAgent;if(v===undefined){const[x,u]=(localStorage.getItem(k)||'').split('|');return u===a?x:''}localStorage.setItem(k,v+'|'+a)}catch{return''}};
 /* Stufen: 0 Grafikchip, 1 Prozessor mit mehreren Kernen, 2 Prozessor mit einem Kern, danach das einfache Modell */
 function loadAI(stufe){
   if(segState&&stufe===undefined)return;segState='loading';status('Personenerkennung lädt …');stufe??=gpuWissen()==='0'?1:0;kiLade=0;
-  const w=new Worker('ki/erkennung2.js'+['?gpu'+(gpuWissen()==='1'?'&ok':''),'?cpu','?cpu&eins'][stufe]+'&kerne='+(navigator.hardwareConcurrency||2));let u=0,weg=false;const aus=x=>{if(weg)return;weg=true;clearTimeout(u);w.terminate();console.warn('Erkennung Stufe '+stufe+' beendet: '+(x&&x.message||x||'keine Antwort'));kiFolge+=stufe;ki=null;segReady=false;const L=[...kiWarten.values()];kiWarten.clear();L.forEach(f=>f(null));stufe>1?loadMP():loadAI(stufe+1)},warte=()=>{clearTimeout(u);u=setTimeout(aus,90000)};warte();
+  const w=new Worker('ki/erkennung3.js'+['?gpu'+(gpuWissen()==='1'?'&ok':''),'?cpu','?cpu&eins'][stufe]+'&kerne='+(navigator.hardwareConcurrency||2));let u=0,weg=false;const aus=x=>{if(weg)return;weg=true;clearTimeout(u);w.terminate();console.warn('Erkennung Stufe '+stufe+' beendet: '+(x&&x.message||x||'keine Antwort'));kiFolge+=stufe;ki=null;segReady=false;const L=[...kiWarten.values()];kiWarten.clear();L.forEach(f=>f(null));stufe>1?loadMP():loadAI(stufe+1)},warte=()=>{clearTimeout(u);u=setTimeout(aus,90000)};warte();
   w.onerror=aus;w.onmessage=e=>{const m=e.data;if(m.umfang){KIMB=m.umfang;return}if(m.lade!==undefined){kiLade=m.lade;warte();return}if(m.gpuOk)return gpuWissen('1');if(m.gpuFalsch){gpuWissen('0');return aus('Grafikchip rechnet falsch')}if(m.bereit){clearTimeout(u);kiKerne=m.kerne;kiFolge+=stufe;ki=w;kiArt=m.bereit;kiMs=m.bereit==='webgpu'?40:300;segReady=true;segState='ready';status('Bereit');regler();neuMalen=3;vorschauBald(100);return}
     if(m.fehler&&!m.id)return aus();if(m.art)kiArt=m.art;const f=kiWarten.get(m.id);kiWarten.delete(m.id);if(f)f(m.fehler?null:m)};
 }
@@ -561,8 +561,8 @@ async function einMerken(z){if(z<leihAb-14)leihAb=-1;
   const neuM=!(alt&&alt.m);let l=alt&&alt.l;
   let ps=alt&&alt.p,leih=false;if(p&&!ps&&neuM&&!DIA&&z%2&&schritt()<2&&z>leihAb&&vor&&vor.p&&!vor.leih&&anders(vor.th,th)<.25){ps=vor.p;leih=true}if(p&&!ps)ps=await haltungGenau(B,0,0,bw,bh,true);if(neuM){const nah=vor&&vor.l&&z%2&&anders(vor.th,th)<.2;l=ps?null:nah?vor.l:await haltungEinfach(B,0,0,bw,bh);await nachsehen(B,0,0,bw,bh,m,w,h,ps?putzen(ps):l,1)}const vorFmt=spFmt;spPruefen();fgFrei(B);if(spFmt!==vorFmt)return;if(ps)ps=putzen(ps,m,w,h);SP.set(z,{k:z,m:packen(m),w,h,p:ps,l,th,leih});if(!leih){const v=SP.get(z-1),a=SP.get(z-2);if(v&&v.leih){v.leih=false;v.p=a&&a.p&&ps&&a.p.length===ps.length?mitteln(a.p,ps):null;if(!v.p)leihAb=z+12}}if(DIA){const q=DIA[Math.floor(z/(AF*FL))];if(q){q.sp=SP.get(z);q.spF=fotoMass()+q.s}}fuellen(z,m);for(const k of[z-2,z-1,z,z+1])await schnittPruefen(k)}
 /* Ausgelassene Bilder zwischen zwei Messungen berechnen */
-function fuellen(z,m){const s=schritt(),b=SP.get(z);if(s<2)return;for(const d of[-s,s]){const a=SP.get(z+d);if(!a||!a.m||a.w!==b.w||a.h!==b.h||!a.th||anders(a.th,b.th)>.32)continue;let A=null;for(let j=1;j<s;j++){const k=z+Math.sign(d)*j;if(SP.has(k))continue;A??=auspacken(a.m,a.w*a.h);const f=j/s,u=new Uint8Array(m.length);for(let i=0;i<u.length;i++)u[i]=m[i]*(1-f)+A[i]*f;SP.set(k,{k,m:packen(u),w:b.w,h:b.h,p:b.p&&a.p?b.p.map(l=>{const q=gleich(l,a.p);return q?misch(l,q,f):l}):b.p,l:b.l,th:null,leih:false})}}}
-function kiBericht(){const k=kiZeit,g=x=>Math.round(x/Math.max(1,k.n));return segState==='ready'?`Personenerkennung 2: ${!ki?'einfaches Modell':kiArt==='webgpu'?'Grafikchip':`Prozessor, ${kiKerne} ${kiKerne===1?'Kern':'Kerne'}`} (Weg ${kiFolge||'–'}). ${k.n} Bilder erkannt, je ${g(k.ges)} ms, zuletzt ${Math.round(kiTempo)}: Lesen ${g(k.sprung)}, Umriss ${g(k.umriss)}, Haltung ${g(k.haltung)}. Video ${vid.videoWidth} × ${vid.videoHeight}, ${FG.pannen>3?'springend':'im Durchlauf'}.`:'Personenerkennung: noch nicht geladen.'}
+function fuellen(z,m){const s=schritt(),b=SP.get(z);if(s<2)return;for(const d of[-s,s]){const a=SP.get(z+d);if(!a||!a.m||a.w!==b.w||a.h!==b.h||!a.th||anders(a.th,b.th)>.32)continue;let A=null;for(let j=1;j<s;j++){const k=z+Math.sign(d)*j;if(SP.has(k))continue;A??=auspacken(a.m,a.w*a.h);const f=j/s,u=new Uint8Array(m.length);for(let i=0;i<u.length;i++)u[i]=m[i]*(1-f)+A[i]*f;SP.set(k,{k,m:packen(u),w:b.w,h:b.h,p:b.p&&a.p?b.p.map(l=>{const q=gleich(l,a.p);return q?misch(l,q,f):l}):b.p,l:b.l,th:b.th.map((v,i)=>v*(1-f)+a.th[i]*f),leih:false})}}}
+function kiBericht(){const k=kiZeit,g=x=>Math.round(x/Math.max(1,k.n));return segState==='ready'?`Personenerkennung 2: ${!ki?'einfaches Modell':kiArt==='webgpu'?'Grafikchip':`Prozessor, ${kiKerne} ${kiKerne===1?'Kern':'Kerne'}`} (Weg ${kiFolge||'–'}). ${k.n} Bilder erkannt, je ${g(k.ges)} ms, zuletzt ${Math.round(kiTempo)}: Lesen ${g(k.sprung)}, Umriss ${g(k.umriss)}, Haltung ${g(k.haltung)}. Video ${vid.videoWidth} × ${vid.videoHeight}, ${FG.pannen>2?'springend':'im Durchlauf'}.`:'Personenerkennung: noch nicht geladen.'}
 setTimeout(()=>$('info')?.addEventListener('click',()=>{const e=$('kid');if(e)e.textContent=kiBericht()}));
 async function vorarbeit(){
   if(vorAn)return;vorAn=true;let zeigt=false;
@@ -572,7 +572,7 @@ async function vorarbeit(){
     if(!puffer&&!playing&&braucheMaske(curT())&&!(mask.ok&&maskeVon===bildVon()))continue;
     const q=naechste();if(q.z===null){fangStopp();if(playing){await new Promise(r=>setTimeout(r,300));continue}if(fein){const f=platteFehlt();if(f.length){segBusy=true;try{await buehneLeeren(f[0])}catch(e){console.warn(e);PL.set(f[0],null)}segBusy=false;neuMalen=2}}else{segBusy=true;try{await feinarbeit()}catch(e){console.warn(e)}segBusy=false;neuMalen=2}if(zeigt){zeigt=false;status('Vorschau läuft jetzt flüssig')}continue}if(fein){fein=false;for(const[k,v]of[...PL])if(!v)PL.delete(k)}
     segBusy=true;try{
-      const z0=performance.now();await einMerken(q.z);{const d=performance.now()-z0;kiZeit.n++;kiZeit.ges+=d;if(++kiN2>3)kiTempo=kiTempo?kiTempo*.88+Math.min(d,kiTempo*4)*.12:d}if(playing&&kiN2%30===0)luecken(q.z-100,q.z);if(q.off>3){zeigt=true;if(!(q.off%5)&&!playing)status(`Vorschau wird vorbereitet … ${Math.round((1-q.off/q.all)*100)} %`)}
+      const z0=performance.now();await einMerken(q.z);{const d=performance.now()-z0;kiZeit.n++;kiZeit.ges+=d;if(++kiN2>3&&(!playing||!kiTempo))kiTempo=kiTempo?kiTempo*.88+Math.min(d,kiTempo*4)*.12:d}if(playing&&kiN2%30===0)luecken(q.z-100,q.z);if(q.off>3){zeigt=true;if(!(q.off%5)&&!playing)status(`Vorschau wird vorbereitet … ${Math.round((1-q.off/q.all)*100)} %`)}
     }catch{ruheAb=performance.now()+1500}segBusy=false;
   }
 }
@@ -589,9 +589,9 @@ function fangTakt(e,l){e.requestVideoFrameCallback((n,m)=>{if(l!==FG.lauf)return
 async function fangAb(e,z){fangLeer();await geheZu(e,Math.min(z/AF+.001,dauer()-.02));FG.map.set(z,bildAb(e));FG.k=z;FG.mt=z/AF-.5/30;FG.an=true;const l=++FG.lauf;e.muted=true;e.playbackRate=FG.rate;fangTakt(e,l);e.play().catch(()=>{if(l===FG.lauf){FG.pannen=9;fangStopp()}})}
 async function bildFuer(e,z){
   if(FG.fmt!==spFmt)fangLeer();const nimm=()=>{const C=FG.map.get(z);FG.map.delete(z);for(const[k,q]of FG.map)if(k<z){FG.map.delete(k);fgFrei(q)}if(FG.an&&e.paused&&!e.ended&&FG.map.size<=4)e.play().catch(()=>{});return C};
-  if(!DIA&&e.requestVideoFrameCallback&&FG.pannen<4&&!FG.map.has(z)){
+  if(!DIA&&e.requestVideoFrameCallback&&FG.pannen<3&&!FG.map.has(z)){
     if(!(FG.an&&z>FG.k&&z<=FG.k+3*schritt()+3)){let n=0;for(let i=1;i<9;i++)if(!SP.has(z+i*schritt()))n++;if(n>4&&z/AF<dauer()-.5)await fangAb(e,z)}
-    else{const t0=performance.now(),l=FG.lauf;if(e.paused&&!e.ended)e.play().catch(()=>{});while(!FG.map.has(z)&&FG.k<z&&FG.lauf===l&&!e.ended&&performance.now()-t0<900)await new Promise(r=>setTimeout(r,3));
+    else{const t0=performance.now(),l=FG.lauf;if(e.paused&&!e.ended)e.play().catch(()=>{});while(!FG.map.has(z)&&FG.k<z&&FG.lauf===l&&!e.ended&&performance.now()-t0<700)await new Promise(r=>setTimeout(r,3));
       if(FG.map.has(z)){if(++FG.warten>8&&FG.rate<2){FG.rate=Math.min(2,FG.rate*1.4);FG.warten=0;e.playbackRate=FG.rate}}else if(!e.ended&&FG.k<z)FG.pannen++}}
   if(FG.map.has(z))return nimm();
   await geheZu(e,Math.min(z/AF,dauer()-.02));return bildAb(e)}

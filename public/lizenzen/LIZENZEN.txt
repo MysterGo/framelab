@@ -6,7 +6,7 @@ Quellcode: https://github.com/MysterGo/framelab
 Verwendete Bausteine
 --------------------
 Personenerkennung: RobustVideoMatting (Peter Lin u. a.), GPL-3.0 (GPL-3.0.txt)
-  Datei ki/umriss.bin = rvm_mobilenetv3_fp32.onnx, Version 1.0.0, geändert am 30.12.2026: falsche Größenangaben entfernt, Verkleinerung und Nachschärfung (refiner) herausgenommen, Gewichte unverändert
+  Datei ki/umriss2.bin = rvm_mobilenetv3_fp32.onnx, Version 1.0.0, geändert am 30.12.2026: falsche Größenangaben entfernt, Verkleinerung und Nachschärfung (refiner) herausgenommen, vier Eingänge mit einem leeren Kanal aufgefüllt, Gewichte sonst unverändert
   https://github.com/PeterL1n/RobustVideoMatting
 
 Haltungserkennung: YOLO11n-pose (Ultralytics), AGPL-3.0 (AGPL-3.0.txt)
