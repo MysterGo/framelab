@@ -1,4 +1,17 @@
-/ki/*
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+/ki/person.bin
+  Cache-Control: public, max-age=604800
+/ki/haltung.bin
+  Cache-Control: public, max-age=604800
+/ki/ort-teil1.bin
+  Cache-Control: public, max-age=604800
+/ki/ort-teil2.bin
+  Cache-Control: public, max-age=604800
+/ki/ort.webgpu.min.js
+  Cache-Control: public, max-age=604800
+/ki/ort-wasm-simd-threaded.asyncify.mjs
   Cache-Control: public, max-age=604800
 /mp/*
   Cache-Control: public, max-age=604800
