@@ -507,7 +507,7 @@ async function schnittPruefen(k){const x=SP.get(k),y=SP.get(k+1),v=SP.get(k-1),w
 async function szenenFinden(){for(const k of[...SP.keys()])await schnittPruefen(k)}
 /* Wen die Haltung findet, die Maske aber nicht, den sehen wir uns noch einmal groß an. So kommen auch Leute im Dunkeln dazu */
 /* Langsame Geräte: gröberes Bild für die Haltung und nur jedes zweite oder dritte Bild messen, der Rest wird berechnet */
-const poseL=()=>kiArt!=='webgpu'&&kiTempo>150?448:640,schritt=()=>DIA||exporting?1:kiTempo<160?1:kiTempo<450?2:3,noetig=k=>k%schritt()===0;
+const poseL=()=>kiArt!=='webgpu'&&kiTempo>150?448:640,schritt=()=>DIA||exporting?1:kiTempo<(filmL()>20?100:160)?1:kiTempo<(filmL()>20?300:450)?2:3,noetig=k=>k%schritt()===0;
 async function poseLauf(el,x,y,w,h,L){const g=v=>Math.max(32,Math.ceil(v/32-.15)*32),W=h>=w?g(L*w/h):L,H=h>=w?L:g(L*h/w),k=Math.min(W/w,H/h);vaC.width=W;vaC.height=H;vaX.fillStyle='#727272';vaX.fillRect(0,0,W,H);vaX.imageSmoothingQuality='high';vaX.drawImage(el,x,y,w,h,0,0,w*k,h*k);const d=vaX.getImageData(0,0,W,H).data,id=++kiN,t=performance.now(),r=await new Promise(f=>{kiWarten.set(id,f);if(!ki){kiWarten.delete(id);return f(null)}ki.postMessage({id,pose:1,d,w:W,h:H},[d.buffer])});kiZeit.haltung+=performance.now()-t;if(!r)throw Error('Erkennung unterbrochen');return(r.leute||[]).map(l=>l.map(([a,b,s])=>[x+a/k,y+b/k,s]))}
 async function haltungEinfach(el,sx,sy,sw,sh){return putzen((await poseLauf(el,sx,sy,sw,sh,poseL())).map(l=>l.map(([a,b,s])=>[(a-sx)/sw,(b-sy)/sh,s])))}
 const naC=document.createElement('canvas'),naX=naC.getContext('2d',{willReadFrequently:true});
@@ -538,7 +538,7 @@ let vorExport=false;
 let puffer=null,ohnePuffer=false;
 function fehlt(t,sek,ganz){let m=0,erst=-1;if(!useVideo||segState==='fail'||segState==='ready'&&!ki||!alleStile().some(braucht)&&!(S.txt.follow==='person'&&lyr.length))return ganz?{n:0,m:0,erst}:0;spPruefen();const o=s2o(t),e=Math.min(filmL(),o+sek);let n=0,alt=-1;for(let x=o;x<e;x+=1/AF){const q=o2s(x),k=Math.round(q*AF);if(k===alt)continue;alt=k;if(k<=dauer()*AF&&noetig(k)&&braucheMaske(q)){m++;if(!spDa(k,willPose(q))){n++;if(erst<0)erst=x-o}}}if(ganz)return{n,m,erst};return n}
 /* Kurze Clips werden ganz erkannt. Lange starten, sobald die Erkennung dem Abspielen sicher vorausbleibt, der Rest entsteht nebenbei */
-function vorlauf(t){const L=filmL(),o=s2o(t),q=fehlt(t,L-o,true),c=kiTempo/1000*(kiTempo<90?1.6:2.5);const soll=kiTempo?Math.min(q.m,Math.max(Math.min(q.m,2.5*AF/schritt()),Math.ceil(q.m-(L-o)/c))):q.m;return{...q,soll,reicht:!q.n||!!kiTempo&&q.m-q.n>=soll&&q.erst>=2}}
+function vorlauf(t){const L=filmL(),o=s2o(t),q=fehlt(t,L-o,true),c=kiTempo/1000*(kiTempo<60?1.35:2);const soll=kiTempo?Math.min(q.m,Math.max(Math.min(q.m,2.5*AF/schritt()),Math.ceil(q.m-(L-o)/c))):q.m;return{...q,soll,reicht:!q.n||!!kiTempo&&q.m-q.n>=soll&&q.erst>=2}}
 let pufWach=null;
 function pufferAn(){const L=filmL(),kurz=L<=20,o=kurz?0:Math.min(s2o(curT()),L-1),l=L-o;FG.pannen=0;puffer={o,l,n:fehlt(o2s(o),l),hoch:0,z:0,kurz};$('puf').classList.remove('hid');$('pufp').value=0;pufText();loadAI();
   const v=$('vid2');if(v.readyState<2){v.muted=true;v.play().then(()=>v.pause()).catch(()=>{})}
