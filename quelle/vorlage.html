@@ -384,7 +384,8 @@ let vorExport=false;
 let puffer=null,ohnePuffer=false;
 function fehlt(t,sek,ganz){let m=0,erst=-1;if(!useVideo||segState==='fail'||segState==='ready'&&!ki||!alleStile().some(braucht)&&!(S.txt.follow==='person'&&lyr.length))return ganz?{n:0,m:0,erst}:0;spPruefen();const o=s2o(t),e=Math.min(filmL(),o+sek);let n=0,alt=-1;for(let x=o;x<e;x+=1/AF){const q=o2s(x),k=Math.round(q*AF);if(k===alt)continue;alt=k;if(k<=dauer()*AF&&noetig(k)&&braucheMaske(q)){m++;if(!spDa(k,willPose(q))){n++;if(erst<0)erst=x-o}}}if(ganz)return{n,m,erst};return n}
 /* Kurze Clips werden ganz erkannt. Lange starten, sobald die Erkennung dem Abspielen sicher vorausbleibt, der Rest entsteht nebenbei */
-function vorlauf(t){const L=filmL(),o=s2o(t),q=fehlt(t,L-o,true),c=kiTempo/1000*(kiTempo<60?1.35:2);const soll=kiTempo?Math.min(q.m,Math.max(Math.min(q.m,2.5*AF/schritt()),Math.ceil(q.m-(L-o)/c))):q.m;return{...q,soll,reicht:!q.n||!!kiTempo&&q.m-q.n>=soll&&q.erst>=2}}
+let unter=0; // nach jeder Unterbrechung vorsichtiger planen
+function vorlauf(t){const L=filmL(),o=s2o(t),q=fehlt(t,L-o,true),c=kiTempo/1000*(kiTempo<60?1.35:2)*(1+unter*.5);const soll=kiTempo?Math.min(q.m,Math.max(Math.min(q.m,2.5*AF/schritt()),Math.ceil(q.m-(L-o)/c))):q.m;return{...q,soll,reicht:!q.n||!!kiTempo&&q.m-q.n>=soll&&q.erst>=2}}
 let pufWach=null;
 function pufferAn(){const L=filmL(),kurz=L<=20,o=kurz?0:Math.min(s2o(curT()),L-1),l=L-o;FG.pannen=0;puffer={o,l,n:fehlt(o2s(o),l),hoch:0,z:0,kurz};$('puf').classList.remove('hid');$('pufp').value=0;pufText();loadAI();
   const v=$('vid2');if(v.readyState<2){v.muted=true;v.play().then(()=>v.pause()).catch(()=>{})}
@@ -634,7 +635,7 @@ function gleichlauf(){ // Video folgt der Audiospur
   const f=filmUhr();if(f===null||vid.seeking)return;const d=s2o(vid.currentTime)-f;if(Math.abs(d)>.3&&performance.now()-sprung>500){sprung=performance.now();vid.currentTime=o2s(clamp(f+.06,0,filmL()-.02))}else vid.playbackRate=Math.abs(d)>.025?clamp(1-d*1.5,.88,1.12):1}
 function frame(now){
   requestAnimationFrame(frame);if(exporting)return;
-  if(puffer)pufferSchritt();else if(playing&&useVideo&&!ohnePuffer&&ki&&!vid.seeking&&fehlt(curT(),.12)){spiele(false);pufferAn()}
+  if(puffer)pufferSchritt();else if(playing&&useVideo&&!ohnePuffer&&ki&&!vid.seeking&&fehlt(curT(),.12)){unter=Math.min(4,unter+1);spiele(false);pufferAn()}
   const dt=Math.min(.1,(now-letzt)/1000);letzt=now;
   if(playing&&!useVideo)demoT+=dt;
   let t=curT();
