@@ -1,7 +1,13 @@
 /*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
-/ki/person.bin
+/ki/umriss.bin
+  Cache-Control: public, max-age=604800
+/ki/ort-wasm-simd-threaded.wasm
+  Cache-Control: public, max-age=604800
+/ki/ort-wasm-simd-threaded.mjs
+  Cache-Control: public, max-age=604800
+/ki/ort.wasm.min.js
   Cache-Control: public, max-age=604800
 /ki/haltung.bin
   Cache-Control: public, max-age=604800

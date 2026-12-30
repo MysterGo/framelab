@@ -6,7 +6,7 @@ Quellcode: https://github.com/MysterGo/framelab
 Verwendete Bausteine
 --------------------
 Personenerkennung: RobustVideoMatting (Peter Lin u. a.), GPL-3.0 (GPL-3.0.txt)
-  Datei ki/person.bin = rvm_mobilenetv3_fp32.onnx, Version 1.0.0, unverändert, nur umbenannt
+  Datei ki/umriss.bin = rvm_mobilenetv3_fp32.onnx, Version 1.0.0, geändert am 30.12.2026: falsche Größenangaben entfernt, Verkleinerung und Nachschärfung (refiner) herausgenommen, Gewichte unverändert
   https://github.com/PeterL1n/RobustVideoMatting
 
 Haltungserkennung: YOLO11n-pose (Ultralytics), AGPL-3.0 (AGPL-3.0.txt)
@@ -17,7 +17,7 @@ Ersatz-Erkennung: MediaPipe Selfie Segmentation (Google), Apache-2.0 (Apache-2.0
   https://github.com/google-ai-edge/mediapipe
 
 Laufzeit für die Modelle: ONNX Runtime Web 1.31.1 (Microsoft), MIT (MIT-onnxruntime.txt)
-  ki/ort-teil1.bin und ki/ort-teil2.bin sind die in zwei Teile zerlegte Datei ort-wasm-simd-threaded.asyncify.wasm
+  ki/ort-wasm-simd-threaded.wasm rechnet mit dem Prozessor, ki/ort-teil1.bin und ki/ort-teil2.bin sind die in zwei Teile zerlegte Datei ort-wasm-simd-threaded.asyncify.wasm
   https://github.com/microsoft/onnxruntime
 
 MP4-Export: mp4-muxer 5.2.2 (Vanilagy), MIT (MIT-mp4-muxer.txt)
