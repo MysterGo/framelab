@@ -275,7 +275,7 @@ const kico=g=>`<svg class="i k" viewBox="0 0 24 24" aria-hidden="true"><path d="
 
 const mxStd=()=>{const d={};MX.params.forEach(p=>{if(p.k)d[p.k]=p.v});return d};
 const ALLE=[...STILE,{id:'matrix',name:'MatrixMaker',g:'Tech & Sci-Fi',matrix:1,p:[],c:[]}];
-const GR=['Filter','Kunst & Malerei','Druck & Papier','Comic & Pop','Tech & Sci-Fi','Licht & Wetter','Surreal & Magie','Retro','Skins','Eigene'];ALLE.sort((a,b)=>GR.indexOf(a.g)-GR.indexOf(b.g));
+const GR=['Druck & Papier','Comic & Pop','Tech & Sci-Fi','Licht & Wetter','Surreal & Magie','Retro','Skins','Filter','Kunst & Malerei','Eigene'];ALLE.sort((a,b)=>GR.indexOf(a.g)-GR.indexOf(b.g));
 const L_=id=>ALLE.find(x=>x.id===id);
 function std(L){const v={mix:1,ziel:'alles',takt:L.takt||0,hell:L.hell||0,licht:L.licht??(L.hell?.28:0),beat:L.beat||0,beatSrc:'kick',beatSens:.5,rand:0,weichr:0,empf:.5,fein:0};if(L.g==='Comic & Pop')Object.assign(v,{felder:'0',feldmix:'1',feldrand:.4,feldzoom:1});L.p.forEach((p,i)=>v[L.id+i]=p[4]);L.c.forEach((c,i)=>v[L.id+'c'+i]=c[1]);if(L.matrix)Object.assign(v,mxStd(),{hell:1,textQ:'song',textEigen:'',textOrd:.8,textLauf:0,textGross:true});return v}
 
