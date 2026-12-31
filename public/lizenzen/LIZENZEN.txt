@@ -1,4 +1,4 @@
-Frame Lab
+Framelab
 Copyright (C) 2026 LehrerOutLoud
 Freie Software unter der GNU Affero General Public License, Version 3 (AGPL-3.0.txt). Ohne jede Gewähr.
 Quellcode: https://github.com/MysterGo/framelab

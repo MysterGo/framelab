@@ -1,4 +1,4 @@
-# Frame Lab
+# Framelab
 
 Ein Videoeditor im Browser: Video öffnen, Stile und Filter auf die Zeitleiste legen, Songtext setzen, als MP4 oder Bild sichern. Nichts wird installiert, und deine Videos bleiben auf deinem Gerät.
 

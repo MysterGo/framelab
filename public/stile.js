@@ -1,4 +1,4 @@
-/* Frame Lab Stile: Echtzeit-Looks als WebGL-Shader.
+/* Framelab Stile: Echtzeit-Looks als WebGL-Shader.
    Neuer Stil = ein Eintrag in STILE. p: Regler [Name, min, max, Schritt, Startwert] -> P.x P.y P.z P.w,
    c: Farben [Name, Wert] -> C1 C2 C3, person: braucht Personenerkennung, fs: Funktion vec3 look(vec2 u, vec2 px)
    u = Bildposition 0..1 (oben links 0,0), px = Bildpunkte bezogen auf 720 Breite, T = Zeit, S(u) Video, L(u) Helligkeit, M(u) Person 0..1 */
