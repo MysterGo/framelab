@@ -1195,7 +1195,7 @@ async function leserBauen(grenze=7){
     for(const a of[.08,.45,.9]){const t=o2s(filmL()*a)+.004;await geh(Math.min(t,D0-.05));await new Promise(r=>setTimeout(r,20));const A=abdruck(vid).slice();await L.hol(Math.min(t,D0-.05));const b=abdruck(C);let d=0;for(let i=0;i<A.length;i++)d+=Math.abs(A[i]-b[i]);if(d/(24*24*3)>grenze){L.ende();console.warn('Direktes Lesen weicht ab',d/1728);return null}}
     return L}catch(e){console.warn('Direktes Lesen geht hier nicht',e);try{D&&D.close()}catch{}return null}
 }
-/* Ton zu AAC: erst mit dem Encoder des Browsers, sonst mit dem mitgelieferten */
+/* Ton zu AAC mit dem mitgelieferten Encoder: überall gleich und auf die Probe genau. Die Encoder der Browser kommen bis zu 44 ms zu spät und dienen nur als Ersatz */
 async function tonBrowser(ton,c){const R=[];let err=null;const ae=new AudioEncoder({output:u=>{const d=new Uint8Array(u.byteLength);u.copyTo(d);R.push(d)},error:e=>err=e});ae.configure(c);const l=ton.getChannelData(0),r=ton.getChannelData(1),B=4800;
   for(let i=0;i<l.length&&!err;i+=B){const n=Math.min(B,l.length-i),d=new Float32Array(n*2);d.set(l.subarray(i,i+n),0);d.set(r.subarray(i,i+n),n);const a=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/48000*1e6),data:d});ae.encode(a);a.close();if(ae.encodeQueueSize>60)await new Promise(r=>setTimeout(r,2))}
   await ae.flush();ae.close();if(err)throw err;if(R.length<ton.length/1024*.9-3)throw Error('zu wenig Ton');return R}
@@ -1208,7 +1208,7 @@ async function exportGenau(fps){
   const W=out.width,H=out.height,N=Math.max(1,Math.round(filmL()*fps));let vc=null;
   for(const codec of['avc1.640033','avc1.640028','avc1.4d0028','avc1.42e028','avc1.42001f']){const c={codec,width:W,height:H,bitrate:Math.round(Math.min(24e6,Math.max(3e6,W*H*fps*.2))),framerate:fps};try{if((await VideoEncoder.isConfigSupported(c)).supported){vc=c;break}}catch{}}
   if(!vc)return exportLive(fps);
-  const ton=await tonMischen();let ac=null,ak='';let eigenA=null;if(ton){ak='aac';if(window.AudioEncoder){const c={codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:192000};try{if((await AudioEncoder.isConfigSupported(c)).supported)ac=c}catch{}}let roh=null;if(ac)try{roh=await tonBrowser(ton,ac)}catch(e){console.warn('Ton-Encoder',e)}if(!roh||!roh.length){$('xt').textContent='Ton wird vorbereitet …';roh=await tonEigen(ton)}eigenA=roh;ac=1}
+  const ton=await tonMischen();let ac=null,ak='';let eigenA=null;if(ton){ak='aac';if(window.AudioEncoder){const c={codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:192000};try{if((await AudioEncoder.isConfigSupported(c)).supported)ac=c}catch{}}let roh=null;$('xt').textContent='Ton wird vorbereitet …';try{roh=await tonEigen(ton)}catch(e){console.warn('Ton-Encoder',e)}if(!roh||!roh.length){if(!ac)throw Error('Kein Ton-Encoder');roh=await tonBrowser(ton,ac)}eigenA=roh;ac=1}
   const ziel=new Mp4Muxer.ArrayBufferTarget(),mux=new Mp4Muxer.Muxer({target:ziel,video:{codec:'avc',width:W,height:H,frameRate:fps},...(ac?{audio:{codec:ak,numberOfChannels:2,sampleRate:48000}}:{}),fastStart:'in-memory',firstTimestampBehavior:'offset'});let err=null;
   // AudioSpecificConfig für AAC-LC, 48 kHz, Stereo. Safari liefert hier eine längere Beschreibung, mit der Player den Ton verwerfen
   if(eigenA){const meta={decoderConfig:{codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,description:new Uint8Array([0x11,0x90])}};eigenA.forEach((d,i)=>mux.addAudioChunkRaw(d,'key',Math.round(i*1024/48000*1e6),Math.round(1024/48000*1e6),i?undefined:meta))}
